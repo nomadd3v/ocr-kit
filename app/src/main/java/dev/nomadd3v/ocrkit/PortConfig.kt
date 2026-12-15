@@ -4,8 +4,7 @@ import android.content.Context
 
 /**
  * The port the OCR HTTP server listens on. Stored in the same prefs file as
- * the API key so both survive app restarts; defaults to 5210 (the same
- * default the reference service used, so most callers never need to look).
+ * the API key so both survive app restarts; defaults to 5210.
  */
 object PortConfig {
 

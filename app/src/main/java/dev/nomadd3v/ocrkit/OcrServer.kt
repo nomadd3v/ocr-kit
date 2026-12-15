@@ -16,18 +16,15 @@ import java.util.concurrent.TimeUnit
 /**
  * HTTP front for ML Kit text recognition.
  *
- * Speaks the EXACT contract the reference box/phone services already expose
- * (a private predecessor) — external callers (an MCP client,
- * `lib/ocrMenu.ts`-style consumers) read `text` / `mean_confidence` /
- * `results[]` off it by name, snake_case, not camel. A field renamed here
- * does not raise an error over there, it silently reads undefined and looks
- * like "OCR found nothing".
+ * Response fields are snake_case (`text`, `mean_confidence`, `results[]`) and
+ * clients read them by name. A field renamed here does not raise an error on
+ * the client, it silently reads undefined and looks like "OCR found nothing".
  *
- * Every route requires `X-Api-Key` — see AuthGate. Unlike the reference,
- * there is no unauthenticated endpoint at all, including /health, so a
- * network scan reveals nothing.
+ * Every route requires `X-Api-Key` — see AuthGate. There is no
+ * unauthenticated endpoint at all, including /health, so a network scan
+ * reveals nothing.
  *
- * Bytes only: this never fetches a URL, same rule as the reference service.
+ * Bytes only: this never fetches a URL.
  */
 class OcrServer(private val context: Context, port: Int) : NanoHTTPD("0.0.0.0", port) {
 

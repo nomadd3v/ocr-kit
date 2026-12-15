@@ -39,7 +39,7 @@
             android:foregroundServiceType="specialUse">
             <property
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
-                android:value="Always-on local OCR server for menu extraction" />
+                android:value="Always-on local OCR server for text extraction" />
         </service>
 
     </application>

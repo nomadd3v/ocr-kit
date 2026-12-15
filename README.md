@@ -129,7 +129,7 @@ CI runs those tests and a debug build on every push. The ML Kit recognition itse
 
 ## Status
 
-Fresh — the auth path has been adversarially reviewed, the app builds
+Early — the auth path has been reviewed, the app builds
 clean (`./gradlew :app:assembleDebug`), and it's been verified end-to-end
 on a real Pixel: real tap on the toggle, real network request, a real
 photo recognized correctly. Verified on one device so far, not yet
