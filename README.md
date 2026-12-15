@@ -1,5 +1,7 @@
 # ocr-kit
 
+[![CI](https://github.com/nomadd3v/ocr-kit/actions/workflows/ci.yml/badge.svg)](https://github.com/nomadd3v/ocr-kit/actions/workflows/ci.yml)
+
 A free, on-device OCR server that turns an old Android phone into a private
 text-recognition endpoint for AI agent tooling — screenshots, menus,
 receipts, scanned documents — without paying for a cloud vision API call.
@@ -115,6 +117,16 @@ curl http://<host>:5210/ocr \
   -d "{\"images\":[\"$(base64 -w0 some-photo.jpg)\"]}"
 ```
 
+## Tests
+
+The auth check and the request parsing are plain Kotlin with JVM unit tests (key comparison: exact, missing, empty, wrong, prefix/extension, case and whitespace; key generation; body parsing: valid, data-URI prefix, bad JSON, missing/empty/oversized image lists, non-string entries):
+
+```bash
+./gradlew :app:testDebugUnitTest      # 20 tests
+```
+
+CI runs those tests and a debug build on every push. The ML Kit recognition itself needs a device and is not covered by CI.
+
 ## Status
 
 Fresh — the auth path has been adversarially reviewed, the app builds
@@ -136,6 +148,8 @@ battle-tested one. Issues and PRs welcome.
 - **Nothing leaves the device** except the OCR response itself, sent
   directly over your local network to whoever holds the pairing key. There
   is no third-party server in the loop at any point.
+- **No TLS.** The server speaks plain HTTP, so the key (and the images) cross the network in clear text. Use it on a network you trust, or put it behind a VPN or an SSH tunnel; do not expose the port to the internet.
+- **Errors are generic.** Callers get fixed messages (`unauthorized`, `internal error`, `Recognition failed.`); exception text stays in the phone's log.
 - **The server listens on every network interface, not only Wi-Fi** — if
   the phone also has mobile data, a hotspot, or a VPN connection active,
   the (still key-gated) port is reachable there too. The pairing key still
