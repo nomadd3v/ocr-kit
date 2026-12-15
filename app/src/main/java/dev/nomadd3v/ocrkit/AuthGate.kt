@@ -19,7 +19,7 @@ object AuthGate {
 
     private const val PREFS_NAME = "ocr_kit_prefs"
     private const val KEY_PREF = "api_key"
-    private const val KEY_BYTES = 32
+    const val KEY_BYTES = 32
 
     /**
      * Returns the existing API key, generating and persisting one on first
@@ -30,9 +30,7 @@ object AuthGate {
         val existing = prefs.getString(KEY_PREF, null)
         if (existing != null) return existing
 
-        val bytes = ByteArray(KEY_BYTES)
-        SecureRandom().nextBytes(bytes)
-        val generated = toHex(bytes)
+        val generated = generateKey()
 
         prefs.edit().putString(KEY_PREF, generated).apply()
         return generated
@@ -44,18 +42,28 @@ object AuthGate {
      * map any false result to the same 401 response shape regardless of
      * whether the header was missing or simply wrong.
      */
-    fun isAuthorized(ctx: Context, header: String?): Boolean {
-        if (header == null) return false
-        val expected = getOrCreateKey(ctx)
-        return constantTimeEquals(expected.toByteArray(Charsets.UTF_8), header.toByteArray(Charsets.UTF_8))
+    fun isAuthorized(ctx: Context, header: String?): Boolean =
+        keyMatches(getOrCreateKey(ctx), header)
+
+    /**
+     * Pure comparison of the stored [expected] key with the [supplied] header
+     * value; null or blank never matches. Both sides are hashed with SHA-256
+     * first so the comparison runs over two equal-length digests and the
+     * supplied key's length does not leak through timing.
+     */
+    fun keyMatches(expected: String, supplied: String?): Boolean {
+        if (supplied.isNullOrEmpty() || expected.isEmpty()) return false
+        val sha = MessageDigest.getInstance("SHA-256")
+        val a = sha.digest(expected.toByteArray(Charsets.UTF_8))
+        val b = sha.digest(supplied.toByteArray(Charsets.UTF_8))
+        return MessageDigest.isEqual(a, b)
     }
 
-    private fun constantTimeEquals(a: ByteArray, b: ByteArray): Boolean {
-        // MessageDigest.isEqual is specified to run in time independent of
-        // the contents of the arrays (only length may short-circuit, and
-        // both operands are attacker-independent-length here in practice
-        // since `expected` is fixed at KEY_BYTES*2 hex chars).
-        return MessageDigest.isEqual(a, b)
+    /** A fresh key: [KEY_BYTES] random bytes from [random], hex-encoded (64 chars). */
+    fun generateKey(random: SecureRandom = SecureRandom()): String {
+        val bytes = ByteArray(KEY_BYTES)
+        random.nextBytes(bytes)
+        return toHex(bytes)
     }
 
     private fun toHex(bytes: ByteArray): String {
