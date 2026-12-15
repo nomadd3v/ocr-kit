@@ -1,0 +1,2 @@
+# False positive: a dummy key in a unit test, replaced by a generated key in the next commit.
+20981f744747ff69c88a5804c5c3d4e6d8715560:app/src/test/java/dev/nomadd3v/ocrkit/AuthGateTest.kt:generic-api-key:13

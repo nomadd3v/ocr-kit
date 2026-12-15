@@ -10,7 +10,7 @@ import org.junit.Test
 /** Unit tests for the pure parts of [AuthGate]: key comparison and key generation. */
 class AuthGateTest {
 
-    private val key = "0123456789abcdef".repeat(4)
+    private val key = AuthGate.generateKey()
 
     @Test fun exactKeyIsAccepted() = assertTrue(AuthGate.keyMatches(key, key))
 
@@ -18,10 +18,10 @@ class AuthGateTest {
 
     @Test fun emptyKeyIsRejected() = assertFalse(AuthGate.keyMatches(key, ""))
 
-    @Test fun wrongKeyIsRejected() = assertFalse(AuthGate.keyMatches(key, "f".repeat(64)))
+    @Test fun wrongKeyIsRejected() = assertFalse(AuthGate.keyMatches(key, AuthGate.generateKey()))
 
     @Test fun lastCharacterDifferenceIsRejected() =
-        assertFalse(AuthGate.keyMatches(key, key.dropLast(1) + "0"))
+        assertFalse(AuthGate.keyMatches(key, key.dropLast(1) + (if (key.last() == '0') "1" else "0")))
 
     @Test fun prefixAndExtensionAreRejected() {
         assertFalse(AuthGate.keyMatches(key, key.dropLast(1)))
